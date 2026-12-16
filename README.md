@@ -10,7 +10,7 @@
 
 ## 畫面
 
-<!-- 把截圖放在 docs/screenshots/，檔名與下方一致即可顯示 -->
+<!-- 截圖位於 docs/screenshots/，更新時沿用相同檔名 -->
 | 總覽儀表板 | 模型報表 | 決策模擬 |
 |---|---|---|
 | ![總覽](docs/screenshots/dashboard.png) | ![模型報表](docs/screenshots/models.png) | ![決策模擬](docs/screenshots/simulator.png) |

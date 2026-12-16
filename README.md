@@ -4,7 +4,7 @@
 
 > Predicting which social posts on Instagram, Facebook, TikTok and Xiaohongshu bring customers into hair salons — with an interpretable model and a budget simulator.
 
-髮廊在四個社群平台發文，按讚和觸及都看得到，但老闆真正在意的是**有沒有人因此到店**。這套系統用過去的貼文資料，在發文前預測哪些貼文最可能帶客人上門，在發文後提早判斷要不要加碼推廣，並模擬有限的推廣預算該怎麼分配。
+髮廊在四個社群平台發文，按讚和觸及都看得到，但公司真正在意的是**有沒有人因此到店**。這套系統用過去的貼文資料，在發文前預測哪些貼文最可能帶客人上門，在發文後提早判斷要不要加碼推廣，並模擬有限的推廣預算該怎麼分配。
 
 > **資料說明**：本專案使用 2,400 筆**合成資料**驗證方法，結果不代表真實成效。所有髮廊名稱皆為虛構。
 

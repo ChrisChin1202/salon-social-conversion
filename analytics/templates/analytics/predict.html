@@ -1,0 +1,36 @@
+{% extends "analytics/base.html" %}{% load static %}
+{% block title %}單筆預測 · 髮廊社群轉換分析{% endblock %}
+{% block content %}
+<h1>單則貼文成效預測</h1>
+<p class="lead">輸入一則尚未發布的貼文規劃，以「發布前」最佳模型預測到店機率、預估到店人數與營收。</p>
+<form class="controls" id="pred-form">
+  <label>髮廊<select name="salon_id">{% for s in opts.salons %}<option value="{{ s.salon_id }}">{{ s.salon_name }}</option>{% endfor %}</select></label>
+  <label>平台<select name="platform">{% for p in opts.platforms %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>內容形式<select name="content_type">{% for p in opts.content_types %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>主題<select name="topic">{% for p in opts.topics %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>CTA<select name="cta_type">{% for p in opts.cta_types %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>星期<select name="weekday">{% for p in opts.weekdays %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>時段<select name="posting_hour">{% for h in hours %}<option value="{{ h }}" {% if h == 19 %}selected{% endif %}>{{ h }}:00</option>{% endfor %}</select></label>
+  <label>影片長度(秒)<input type="number" name="video_length_sec" min="0" max="120" placeholder="自動" style="width:90px"></label>
+  <label>付費推廣<select name="paid_promotion"><option value="0">否</option><option value="1">是</option></select></label>
+  <label>折扣<select name="discount_pct">{% for d in discounts %}<option value="{{ d }}">{{ d }}%</option>{% endfor %}</select></label>
+  <label>月份<select name="month">{% for m in months %}<option value="{{ m }}">{{ m }} 月</option>{% endfor %}</select></label>
+  <button class="btn" type="submit">預測</button>
+</form>
+<div class="notice" id="pred-error" hidden></div>
+<div class="grid">
+  {% include "analytics/partials/_chart.html" with id="c-gauge" title="到店機率" %}
+  <section class="card">
+    <h3>預測結果</h3>
+    <div class="kpis" style="margin:0">
+      {% include "analytics/partials/_kpi_card.html" with label="預估到店人數" id="p-visits" %}
+      {% include "analytics/partials/_kpi_card.html" with label="預估營收（折扣後）" id="p-rev" %}
+      {% include "analytics/partials/_kpi_card.html" with label="該店歷史平均" id="p-hist" sub="人 / 則" %}
+    </div>
+    <h3 style="margin-top:16px">使用模型與可信度（Test 期間）</h3>
+    <div class="table-wrap"><table class="data" id="p-models"></table></div>
+    <p class="note" style="margin-top:8px">預測為統計估計，個別貼文仍有很大的隨機變動；請搭配模型報表的誤差指標解讀。</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/predict.js' %}"></script>{% endblock %}

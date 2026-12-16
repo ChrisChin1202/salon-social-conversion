@@ -1,0 +1,31 @@
+# 虛擬環境（.venv，或直接把專案資料夾當成 venv 時產生的資料夾）
+.venv/
+venv/
+Scripts/
+Lib/
+Include/
+share/
+etc/
+pyvenv.cfg
+
+# 執行產出（startup 腳本會自動重建）
+db.sqlite3
+artifacts/
+logs/
+.run/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 個人設定與金鑰
+.claude/
+.env
+
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Exported HTML pages (screenshots are the PNG files)
+docs/screenshots/*.html

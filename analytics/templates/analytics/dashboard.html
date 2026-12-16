@@ -1,0 +1,36 @@
+{% extends "analytics/base.html" %}{% load static %}
+{% block title %}總覽 · 髮廊社群轉換分析{% endblock %}
+{% block content %}
+<h1>社群貼文 → 到店 總覽</h1>
+<p class="lead">各髮廊社群貼文從觸及到實際到店的成效。可依髮廊、平台、期間篩選。</p>
+{% include "analytics/partials/_filters.html" %}
+<div class="kpis">
+  {% include "analytics/partials/_kpi_card.html" with label="貼文數" id="k-posts" %}
+  {% include "analytics/partials/_kpi_card.html" with label="總觸及" id="k-reach" %}
+  {% include "analytics/partials/_kpi_card.html" with label="預約連結點擊" id="k-clicks" %}
+  {% include "analytics/partials/_kpi_card.html" with label="歸因到店人數" id="k-visits" %}
+  {% include "analytics/partials/_kpi_card.html" with label="點擊→到店轉化率" id="k-conv" %}
+  {% include "analytics/partials/_kpi_card.html" with label="估計歸因營收" id="k-rev" %}
+  {% include "analytics/partials/_kpi_card.html" with label="有帶來到店的貼文比例" id="k-vrate" %}
+</div>
+<div class="grid">
+  {% include "analytics/partials/_chart.html" with id="c-trend" title="月別到店人數與營收" wide=1 %}
+  {% include "analytics/partials/_chart.html" with id="c-funnel" title="轉換漏斗" note="左：主線（觸及 → 預約點擊 → 到店）；右：預約點擊後的旁支（詢問、預約）。各階段為加總，括號為相對前一階段比例；到店含未預約直接來店的客人。寬度為對數尺度，請看數字。" wide=1 tall=1 %}
+  <section class="card">
+    <h3>各維度平均到店人數 / 貼文</h3>
+    <div class="tabs" id="dim-tabs">
+      <button data-dim="platform" class="on">平台</button>
+      <button data-dim="content_type">內容形式</button>
+      <button data-dim="topic">主題</button>
+      <button data-dim="cta_type">CTA</button>
+      <button data-dim="salon_name">髮廊</button>
+      <button data-dim="paid_promotion">付費</button>
+      <button data-dim="discount_pct">折扣%</button>
+    </div>
+    <div class="chart" id="c-dim"></div>
+  </section>
+  {% include "analytics/partials/_chart.html" with id="c-heat" title="星期 × 發布時段 平均到店人數" wide=1 note="空格表示該時段無貼文" %}
+  {% include "analytics/partials/_chart.html" with id="c-hour" title="發布時段 平均到店與轉化率" wide=1 %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

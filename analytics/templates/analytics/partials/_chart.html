@@ -1,0 +1,5 @@
+<section class="card{% if wide %} wide{% endif %}">
+  <h3>{{ title }}</h3>
+  {% if note %}<p class="note">{{ note }}</p>{% endif %}
+  <div class="chart{% if tall %} tall{% endif %}" id="{{ id }}"></div>
+</section>

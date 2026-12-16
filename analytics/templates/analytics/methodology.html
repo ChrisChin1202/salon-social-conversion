@@ -1,0 +1,107 @@
+{% extends "analytics/base.html" %}
+{% block title %}方法論 · 髮廊社群轉換分析{% endblock %}
+{% block content %}
+<div class="doc">
+<h1>方法論：模型怎麼建立、為什麼可信、解決什麼問題</h1>
+
+<h2>1. 商業問題</h2>
+<ol class="steps">
+  <li><b>哪種貼文帶來實際到店？</b><br>平台、內容形式、主題、CTA、時段、付費與折扣，哪些組合最能轉成來店客。</li>
+  <li><b>發布前能否預測成效？</b><br>在發文前就評估規劃，挑出預期到店最高的組合。</li>
+  <li><b>預算怎麼分配？</b><br>付費推廣與折扣的邊際效益，估算淨收益與 ROI。</li>
+</ol>
+
+<h2>2. 資料</h2>
+{% if data_info %}
+<p>共 <b>{{ data_info.rows }}</b> 則貼文、<b>{{ data_info.salons }}</b> 家髮廊，期間 {{ data_info.date_min }} ~ {{ data_info.date_max }}。
+其中 <b>{{ data_info.visit_rate }}%</b> 的貼文帶來至少 1 位到店客，類別分布尚屬平衡。</p>
+{% endif %}
+<p>匯入時自動檢核：預約點擊 ≥ 1、轉化率 = 到店 ÷ 點擊、營收 = 到店 × 客單價，三項公式一致才進入建模。</p>
+
+<h2>3. 欄位分類：防止資料洩漏</h2>
+<p>模型可信的第一步，是<b>只用「當下真的拿得到」的資訊</b>做預測。若把「預約數」拿去預測「到店數」，準確率會很漂亮但毫無用處。</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>類別</th><th>欄位</th><th>用途</th></tr></thead>
+  <tbody>
+  <tr><td class="pill-pre">發布前可知</td><td>髮廊、星期、週末、平台、內容形式、主題、CTA、發布時段、影片長度、付費推廣、折扣%（+衍生：月份、是否影片、有無折扣）</td><td>「發布前」模型特徵 → 決策模擬、單筆預測</td></tr>
+  <tr><td class="pill-post">發布後中間指標</td><td>觸及、觀看、互動、個人檔案瀏覽、預約連結點擊</td><td>「發布後」模型額外特徵 → 早期成效預警</td></tr>
+  <tr><td class="pill-out">結果（禁止當特徵）</td><td>預約詢問、預約、到店人數、轉化率、歸因營收</td><td>預測目標</td></tr>
+  <tr><td>識別</td><td>record_id</td><td>不入模</td></tr>
+  </tbody>
+</table></div>
+
+<h2>4. 驗證設計：用過去預測未來</h2>
+<p>不採隨機切分，而以<b>時間切分</b>模擬真實使用情境：
+{% if meta %}訓練期 <b>{{ meta.train_range }}</b>（{{ meta.n_train }} 筆）、測試期 <b>{{ meta.test_range }}</b>（{{ meta.n_test }} 筆）。{% else %}以 2026-01-01 為切分點。{% endif %}
+訓練期內再以 <b>TimeSeriesSplit 5 折</b>評估穩定度（平均 ± 標準差），並<b>依 CV 結果選出最佳模型</b>，測試期只用來報告成績，不參與任何選擇。</p>
+<div class="card"><div class="chart short" id="c-split"></div></div>
+<p>前處理（One-Hot 編碼、標準化）包在 scikit-learn Pipeline 中，每一折都只用該折訓練資料 fit，避免資訊外洩；固定 random_state = 42，結果可重現。</p>
+
+<h2>5. 模型</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>模型</th><th>分類（會不會到店）</th><th>迴歸（幾人到店）</th><th>角色</th></tr></thead>
+  <tbody>
+  <tr><td>{{ algo_labels.baseline }}</td><td>永遠預測整體到店比例</td><td>永遠預測平均值</td><td>比較基準：模型必須贏過它才有價值</td></tr>
+  <tr><td>{{ algo_labels.lr }}</td><td>Logistic Regression</td><td>Poisson Regression（適合計數）</td><td>可解釋、穩健</td></tr>
+  <tr><td>{{ algo_labels.rf }}</td><td>Random Forest</td><td>Random Forest</td><td>捕捉非線性與交互作用</td></tr>
+  <tr><td>{{ algo_labels.hgb }}</td><td>HistGradientBoosting</td><td>HistGradientBoosting（Poisson loss）</td><td>通常精度最高</td></tr>
+  </tbody>
+</table></div>
+<p>2 種任務 × 2 種情境（發布前 / 發布後）× 4 種模型 = 16 個模型，全部結果見「模型報表」。</p>
+
+<h2>6. 評估指標</h2>
+<ul>
+  <li><b>分類</b>：Accuracy、Precision、Recall、F1、ROC-AUC，以及混淆矩陣、ROC 曲線、校準曲線（預測機率是否可當真）。</li>
+  <li><b>迴歸</b>：MAE、RMSE、R²、Poisson deviance，以及實際 vs 預測散佈、十分位 Lift（模型挑出的前 10% 貼文實際表現是否明顯較好）。</li>
+  <li><b>可解釋性</b>：Permutation Importance——打亂某欄位後模型變差多少，代表該因素的影響力。</li>
+</ul>
+
+<h2>7. 決策模擬怎麼算</h2>
+<ol>
+  <li>依使用者限制產生所有候選貼文組合（平台 × 形式 × 主題 × CTA × 星期 × 時段）。</li>
+  <li>以發布前最佳迴歸模型預測每個組合在「不付費 / 付費」下的到店人數，分類模型給出到店機率。</li>
+  <li><b>校準</b>：從上萬種組合挑最高分，等於挑模型「最樂觀」的預測（optimizer's curse）。因此以訓練期 out-of-fold 預測擬合次方校準（校準後 = a × 原始預估^b，b &lt; 1 讓高預估往下收斂），並以「訓練期預測最高 60 則貼文的實際平均到店人數」為單則上限
+    {% if meta.calibration %}（發布前模型：測試期預測最高 10% 的貼文，原始預估 {{ meta.calibration.pre.top10_raw|floatformat:2 }} → 校準後 {{ meta.calibration.pre.top10_cal|floatformat:2 }}，實際 {{ meta.calibration.pre.top10_actual|floatformat:2 }}；單則上限 {{ meta.calibration.pre.max_cal|floatformat:2 }} 人；b = {{ meta.calibration.pre.b }}）{% endif %}。</li>
+  <li>同一（平台、形式、主題、CTA）只保留最佳時段，取預估到店最高的 N 則。</li>
+  <li>付費推廣以貪婪法分配：依「付費增益 × 客單價 × (1 − 折扣) − 每則成本」由高到低，預算內且增益為正才付費。</li>
+  <li>彙總預估到店、營收、支出、淨收益與 ROI，並與該店歷史平均比較。</li>
+</ol>
+
+<h2>8. 假設與限制</h2>
+<ul>
+  <li>示範資料為<b>合成資料</b>，結論用於展示方法，不代表真實市場。</li>
+  <li>資料<b>無實際廣告花費</b>，付費成本為可調參數（預設 NT$1,500 / 則）。</li>
+  <li>資料<b>無顧客人口特徵</b>，「客群」以髮廊與平台作為代理。</li>
+  <li>到店為<b>歸因估計</b>；付費與折扣效果是相關性，非 A/B 實驗得到的因果效果。</li>
+  <li>單則貼文的到店數變異大（多數為 0），模型較適合用於<b>比較方案與排序</b>，而非精準預測單則數字。</li>
+  <li>模擬推薦的是「最佳組合」，即使經過校準，預估值仍可能略偏樂觀；建議以小規模實測驗證後再擴大投放。</li>
+</ul>
+</div>
+{{ meta.cutoff|default:"2026-01-01"|json_script:"cutoff-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(async function () {
+  const cutoff = JSON.parse(document.getElementById('cutoff-data').textContent).slice(0, 7);
+  try {
+    const t = await apiGet('/api/trend/');
+    const idx = t.periods.findIndex(p => p >= cutoff);
+    const last = t.periods[t.periods.length - 1];
+    setChart('c-split', {
+      tooltip: { trigger: 'axis' },
+      grid: { left: 40, right: 20, top: 30, bottom: 24, containLabel: true },
+      xAxis: { type: 'category', data: t.periods },
+      yAxis: { type: 'value', name: '貼文數' },
+      series: [{
+        type: 'bar', data: t.posts, barMaxWidth: 14,
+        itemStyle: { color: p => (p.dataIndex >= idx ? '#b2552f' : '#2f6f8f') },
+        markArea: { silent: true, label: { position: 'insideTop' }, data: [
+          [{ name: '訓練期', xAxis: t.periods[0], itemStyle: { color: 'rgba(47,111,143,.08)' } }, { xAxis: t.periods[idx - 1] }],
+          [{ name: '測試期（未來）', xAxis: t.periods[idx], itemStyle: { color: 'rgba(178,85,47,.10)' } }, { xAxis: last }],
+        ] },
+      }],
+    });
+  } catch (e) { showError('c-split', e.message); }
+})();
+</script>
+{% endblock %}

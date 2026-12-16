@@ -1,0 +1,17 @@
+<form class="filters" id="filters">
+  <label>髮廊
+    <select name="salon">
+      <option value="">全部</option>
+      {% for s in opts.salons %}<option value="{{ s.salon_name }}">{{ s.salon_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>平台
+    <select name="platform">
+      <option value="">全部</option>
+      {% for p in opts.platforms %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>起日 <input type="date" name="from" value="{{ opts.date_min }}" min="{{ opts.date_min }}" max="{{ opts.date_max }}"></label>
+  <label>迄日 <input type="date" name="to" value="{{ opts.date_max }}" min="{{ opts.date_min }}" max="{{ opts.date_max }}"></label>
+  <button type="reset" class="btn ghost">重設</button>
+</form>

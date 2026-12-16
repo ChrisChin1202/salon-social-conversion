@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}髮廊社群轉換分析{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">髮廊社群轉換分析</div>
+  <nav>
+    <a href="{% url 'analytics:dashboard' %}" class="{% if active == 'dashboard' %}on{% endif %}">總覽</a>
+    <a href="{% url 'analytics:methodology' %}" class="{% if active == 'methodology' %}on{% endif %}">方法論</a>
+    <a href="{% url 'analytics:model_report' %}" class="{% if active == 'model_report' %}on{% endif %}">模型報表</a>
+    <a href="{% url 'analytics:simulator' %}" class="{% if active == 'simulator' %}on{% endif %}">決策模擬</a>
+    <a href="{% url 'analytics:predict' %}" class="{% if active == 'predict' %}on{% endif %}">單筆預測</a>
+  </nav>
+  <button type="button" class="btn export-btn" id="export-html" title="將目前畫面輸出成 HTML 檔">輸出 HTML</button>
+</header>
+<main class="wrap">
+  {% if not has_data %}
+    <div class="notice">資料庫尚無資料，請先執行 <code>python manage.py import_posts</code></div>
+  {% elif not models_ready and active != 'dashboard' and active != 'methodology' %}
+    <div class="notice">尚未訓練模型，請先執行 <code>python manage.py train_models</code></div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">示範資料為合成資料，結果僅供方法展示 · Django + ECharts</footer>
+{{ opts|json_script:"opts-data" }}
+<script src="{% static 'js/echarts.min.js' %}"></script>
+<script src="{% static 'js/common.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

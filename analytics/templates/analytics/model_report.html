@@ -1,0 +1,41 @@
+{% extends "analytics/base.html" %}{% load static %}
+{% block title %}模型報表 · 髮廊社群轉換分析{% endblock %}
+{% block content %}
+<h1>模型預測正確率報表</h1>
+<p class="lead" id="meta-line">以時間切分驗證：用過去資料訓練、預測未來期間。</p>
+<div class="controls">
+  <div>
+    <div class="note" style="margin:0 0 4px">預測任務</div>
+    <div class="tabs" id="task-tabs" style="margin:0">
+      <button data-v="clf" class="on">分類：會不會帶來到店</button>
+      <button data-v="reg">迴歸：帶來幾人到店</button>
+    </div>
+  </div>
+  <div>
+    <div class="note" style="margin:0 0 4px">情境（可用特徵）</div>
+    <div class="tabs" id="sc-tabs" style="margin:0">
+      <button data-v="pre" class="on">發布前（規劃用）</button>
+      <button data-v="post">發布後（含觸及/互動/點擊）</button>
+    </div>
+  </div>
+</div>
+
+<section class="card wide">
+  <h3>各模型指標比較</h3>
+  <p class="note">CV = 訓練期 TimeSeriesSplit 5 折（平均 ± 標準差）；Test = 未參與訓練的未來期間。<span class="tag">最佳</span> 依 CV 結果選出（不偷看 Test）。</p>
+  <div class="table-wrap"><table class="data" id="metric-table"></table></div>
+</section>
+
+<div class="grid" style="margin-top:16px">
+  {% include "analytics/partials/_chart.html" with id="c-bars" title="Test 指標比較（含基準模型）" wide=1 %}
+  <section class="card wide" id="sel-card">
+    <h3>模型細節：<select id="run-select"></select></h3>
+  </section>
+  {% include "analytics/partials/_chart.html" with id="c-a" title="—" %}
+  {% include "analytics/partials/_chart.html" with id="c-b" title="—" %}
+  {% include "analytics/partials/_chart.html" with id="c-c" title="—" %}
+  {% include "analytics/partials/_chart.html" with id="c-imp" title="特徵重要度（Permutation Importance, Test）" note="打亂該欄位後模型表現下降多少；越大越重要" %}
+  {% include "analytics/partials/_chart.html" with id="c-compare" title="發布前 vs 發布後 最佳模型（Test）" wide=1 note="差距代表「觸及、互動、點擊」等中間指標帶來的額外預測力" %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/model_report.js' %}"></script>{% endblock %}

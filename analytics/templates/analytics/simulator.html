@@ -1,0 +1,63 @@
+{% extends "analytics/base.html" %}{% load static %}
+{% block title %}決策模擬 · 髮廊社群轉換分析{% endblock %}
+{% block content %}
+<h1>行銷決策模擬</h1>
+<p class="lead">調整預算、選擇髮廊與平台（客群代理）、限制貼文組合，系統以「發布前」最佳模型預估到店、營收與 ROI，並推薦貼文組合與付費推廣分配。</p>
+<div class="sim-layout">
+  <form class="card sim-panel" id="sim-form">
+    <label class="row">髮廊
+      <select name="salon_id">{% for s in opts.salons %}<option value="{{ s.salon_id }}">{{ s.salon_name }}</option>{% endfor %}</select>
+    </label>
+    <div class="row"><span>本期貼文數</span><span class="val" id="v-n">8</span></div>
+    <input type="range" name="n_posts" min="1" max="30" value="8">
+    <div class="row"><span>付費推廣總預算</span><span class="val" id="v-b">NT$6,000</span></div>
+    <input type="range" name="budget" min="0" max="45000" step="500" value="6000">
+    <label class="row">每則付費推廣成本 (NT$)
+      <input type="number" name="paid_cost" min="100" step="100" value="{{ default_paid_cost }}" style="width:100px">
+    </label>
+    <label class="row">折扣幅度
+      <select name="discount_pct">{% for d in discounts %}<option value="{{ d }}">{{ d }}%</option>{% endfor %}</select>
+    </label>
+    <label class="row">發布月份
+      <select name="month" id="month-sel">{% for m in months %}<option value="{{ m }}">{{ m }} 月</option>{% endfor %}</select>
+    </label>
+    <fieldset><legend>平台（客群）</legend><div class="chips">
+      {% for p in opts.platforms %}<label><input type="checkbox" name="platforms" value="{{ p }}" checked>{{ p }}</label>{% endfor %}</div></fieldset>
+    <fieldset><legend>內容形式</legend><div class="chips">
+      {% for p in opts.content_types %}<label><input type="checkbox" name="content_types" value="{{ p }}" checked>{{ p }}</label>{% endfor %}</div></fieldset>
+    <fieldset><legend>主題</legend><div class="chips">
+      {% for p in opts.topics %}<label><input type="checkbox" name="topics" value="{{ p }}" checked>{{ p }}</label>{% endfor %}</div></fieldset>
+    <fieldset><legend>CTA</legend><div class="chips">
+      {% for p in opts.cta_types %}<label><input type="checkbox" name="cta_types" value="{{ p }}" checked>{{ p }}</label>{% endfor %}</div></fieldset>
+    <fieldset><legend>可發文星期</legend><div class="chips">
+      {% for p in opts.weekdays %}<label><input type="checkbox" name="weekdays" value="{{ p }}" checked>{{ p }}</label>{% endfor %}</div></fieldset>
+    <fieldset><legend>可發文時段</legend><div class="chips">
+      {% for h in hours %}<label><input type="checkbox" name="hours" value="{{ h }}" checked>{{ h }}</label>{% endfor %}</div></fieldset>
+    <p class="note" style="margin:0">假設：資料無實際廣告花費，付費成本為可調參數；折扣成本 = 營收 × 折扣%。</p>
+  </form>
+
+  <div>
+    <div class="notice" id="sim-error" hidden></div>
+    <div class="kpis">
+      {% include "analytics/partials/_kpi_card.html" with label="預估到店人數" id="s-visits" %}
+      {% include "analytics/partials/_kpi_card.html" with label="預估營收（折扣後）" id="s-rev" %}
+      {% include "analytics/partials/_kpi_card.html" with label="付費推廣支出" id="s-spend" %}
+      {% include "analytics/partials/_kpi_card.html" with label="預估淨收益" id="s-net" %}
+      {% include "analytics/partials/_kpi_card.html" with label="付費 ROI" id="s-roi" sub="(淨收益 ÷ 付費支出)" %}
+      {% include "analytics/partials/_kpi_card.html" with label="相對歷史平均" id="s-lift" %}
+    </div>
+    <p class="note" id="s-meta"></p>
+    <section class="card wide">
+      <h3>推薦貼文組合</h3>
+      <div class="table-wrap"><table class="data" id="rec-table"></table></div>
+    </section>
+    <div class="grid" style="margin-top:16px">
+      {% include "analytics/partials/_chart.html" with id="c-curve" title="付費則數 vs 預估到店與淨收益" note="依「付費增益」由高到低逐則加入；紅點為目前預算" wide=1 %}
+      {% include "analytics/partials/_chart.html" with id="c-cmp" title="方案比較：預估到店人數" %}
+      {% include "analytics/partials/_chart.html" with id="c-plat" title="各平台平均預估到店 / 則" %}
+      {% include "analytics/partials/_chart.html" with id="c-topic" title="各主題平均預估到店 / 則" wide=1 %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/simulator.js' %}"></script>{% endblock %}

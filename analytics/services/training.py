@@ -35,7 +35,8 @@ def get_candidates(task: str) -> dict:
     if task == 'clf':
         return {
             'baseline': DummyClassifier(strategy='prior'),
-            'lr': LogisticRegression(max_iter=2000, C=1.0),
+            # 用預設正則化強度（舊版 C=1.0 = 新版 alpha=1.0），不指定參數名稱以相容 scikit-learn 新舊版本
+            'lr': LogisticRegression(max_iter=2000),
             'rf': RandomForestClassifier(n_estimators=300, min_samples_leaf=5,
                                          random_state=SEED, n_jobs=-1),
             'hgb': HistGradientBoostingClassifier(learning_rate=0.05, max_iter=300,
